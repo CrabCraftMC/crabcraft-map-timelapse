@@ -1,0 +1,25 @@
+name: Render timelapse GIF
+on:
+  push:
+    branches: [render-timelapse-gif]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install encoder
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render GIF
+        run: |
+          ffmpeg -hide_banner -loglevel error -framerate 12 -pattern_type glob -i 'captures/*.png' -filter_complex_threads 2 -filter_complex "scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle" -loop 0 crabcraft-timelapse.gif
+          ffprobe -v error -show_entries stream=width,height,nb_frames,duration -of json crabcraft-timelapse.gif
+          ls -lh crabcraft-timelapse.gif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crabcraft-timelapse-gif
+          path: crabcraft-timelapse.gif
+          if-no-files-found: error
