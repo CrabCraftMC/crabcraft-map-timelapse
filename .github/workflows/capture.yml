@@ -1,15 +1,12 @@
 name: Capture BlueMap
 
 on:
-  schedule:
-    - cron: "0 0,12 * * *"
-    - cron: "0 3,6,9,15,18,21 * * *"
   workflow_dispatch:
     inputs:
       capture:
         description: Take new map images before deploying
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -42,31 +39,31 @@ jobs:
         run: bun x playwright install --with-deps chromium
 
       - name: Capture timelapse frame
-        if: ${{ github.event.schedule == '0 0,12 * * *' || (github.event_name == 'workflow_dispatch' && inputs.capture) }}
+        if: ${{ inputs.capture }}
         run: bun run capture:once -- --url "$BLUEMAP_URL" --out captures --delay-ms 30000
         env:
           BLUEMAP_URL: "https://map.crabcraft.net/#world:0:0:0:700:0:0:0:1:flat"
 
       - name: Capture map.png
-        if: ${{ github.event_name == 'schedule' || inputs.capture }}
+        if: ${{ inputs.capture }}
         run: bun run capture:once -- --url "$BLUEMAP_URL" --file map.png --width 1080 --height 1080 --delay-ms 30000
         env:
           BLUEMAP_URL: "https://map.crabcraft.net/#world:-50:0:0:300:-1.57:0:0:1:flat"
 
       - name: Capture map-5x4.png
-        if: ${{ github.event_name == 'schedule' || inputs.capture }}
+        if: ${{ inputs.capture }}
         run: bun run capture:once -- --url "$BLUEMAP_URL" --file map-5x4.png --width 1350 --height 1080 --delay-ms 30000
         env:
           BLUEMAP_URL: "https://map.crabcraft.net/#world:-50:0:0:300:-1.57:0:0:1:flat"
 
       - name: Capture map-5x5.png
-        if: ${{ github.event_name == 'schedule' || inputs.capture }}
+        if: ${{ inputs.capture }}
         run: bun run capture:once -- --url "$BLUEMAP_URL" --file map-5x5.png --width 1350 --height 1350 --delay-ms 30000
         env:
           BLUEMAP_URL: "https://map.crabcraft.net/#world:-100:0:0:444:-1.57:0:0:1:flat"
 
       - name: Preserve current map images
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.capture }}
+        if: ${{ !inputs.capture }}
         run: |
           curl --fail --retry 3 --output map.png https://crabcraftmc.github.io/crabcraft-map-timelapse/map.png
           curl --fail --retry 3 --output map-5x4.png https://crabcraftmc.github.io/crabcraft-map-timelapse/map-5x4.png

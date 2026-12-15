@@ -28,9 +28,9 @@ Images are written as timestamped PNGs in `captures/`. BlueMap marker overlays a
 
 ## GitHub Actions
 
-`.github/workflows/capture.yml` captures the map at 00:00 and 12:00 UTC, commits the PNG under `captures/`, and updates `index.html`.
+Automatic screenshots stopped at the end of Season 7. The **Capture BlueMap** workflow now runs manually and preserves the existing images by default. Select **Take new map images before deploying** to add a timelapse frame and refresh all three map views.
 
-It also refreshes a closer, non-archived image every three hours at:
+The last close-up view is available at:
 
 https://crabcraftmc.github.io/crabcraft-map-timelapse/map.png
 
